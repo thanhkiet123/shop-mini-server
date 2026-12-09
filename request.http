@@ -1,0 +1,54 @@
+### Kiểm tra server
+GET http://localhost:4000/api/health
+
+### Lấy tất cả sản phẩm
+GET http://localhost:4000/api/products
+
+### Lấy danh sách danh mục (Bài tập về nhà)
+GET http://localhost:4000/api/categories
+
+### Tìm kiếm theo tên và danh mục
+GET http://localhost:4000/api/products?keyword=thun&category=Thời trang
+
+### Lấy 1 sản phẩm
+GET http://localhost:4000/api/products/2
+
+### Thêm sản phẩm (Chụp ảnh kết quả 201 Created)
+POST http://localhost:4000/api/products
+Content-Type: application/json
+
+{
+  "name": "Mũ lưỡi trai",
+  "price": 99000,
+  "category": "Phụ kiện",
+  "stock": 30
+}
+
+### Thêm sản phẩm sai dữ liệu (mong đợi 400)
+POST http://localhost:4000/api/products
+Content-Type: application/json
+
+{
+  "name": "",
+  "price": -5
+}
+
+### Sửa sản phẩm
+PUT http://localhost:4000/api/products/1
+Content-Type: application/json
+
+{
+  "price": 135000,
+  "stock": 10
+}
+
+### Cập nhật tồn kho (Bài tập về nhà)
+PATCH http://localhost:4000/api/products/1/stock
+Content-Type: application/json
+
+{
+  "stock": 50
+}
+
+### Xóa sản phẩm (Chụp ảnh kết quả 204 No Content)
+DELETE http://localhost:4000/api/products/6
