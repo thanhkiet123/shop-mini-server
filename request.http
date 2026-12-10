@@ -1,54 +1,73 @@
-### Kiểm tra server
-GET http://localhost:4000/api/health
+@api = http://localhost:4000/api
 
-### Lấy tất cả sản phẩm
-GET http://localhost:4000/api/products
+### 1. Lấy danh sách danh mục (Mong đợi: 200 OK - 4 danh mục)
+GET {{api}}/categories
 
-### Lấy danh sách danh mục (Bài tập về nhà)
-GET http://localhost:4000/api/categories
+### 2. Phân trang & sắp xếp sản phẩm [ẢNH CHỤP 1: PHÂN TRANG]
+GET {{api}}/products?page=1&limit=4&sort=price_asc
 
-### Tìm kiếm theo tên và danh mục
-GET http://localhost:4000/api/products?keyword=thun&category=Thời trang
+### 3. Tìm kiếm không phân biệt dấu (Mong đợi: 200 OK - có Áo thun, Áo khoác)
+GET {{api}}/products?keyword=ao
 
-### Lấy 1 sản phẩm
-GET http://localhost:4000/api/products/2
+### 4. Lỗi 400 do query sai định dạng (Mong đợi: 400 Bad Request)
+GET {{api}}/products?sort=abc&page=0
 
-### Thêm sản phẩm (Chụp ảnh kết quả 201 Created)
-POST http://localhost:4000/api/products
+### 5. Lỗi 400 có danh sách errors [ẢNH CHỤP 2: LỖI 400 CÓ ERRORS]
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "name": "Mũ lưỡi trai",
-  "price": 99000,
-  "category": "Phụ kiện",
-  "stock": 30
+  "name": "A",
+  "price": -1
 }
 
-### Thêm sản phẩm sai dữ liệu (mong đợi 400)
-POST http://localhost:4000/api/products
+### 6. Lỗi 400 sai khóa ngoại categoryId
+POST {{api}}/products
 Content-Type: application/json
 
 {
-  "name": "",
-  "price": -5
+  "name": "Sản phẩm test",
+  "price": 100000,
+  "categoryId": 99
 }
 
-### Sửa sản phẩm
-PUT http://localhost:4000/api/products/1
+### 7. Đặt hàng thành công [ẢNH CHỤP 3: ĐẶT HÀNG THÀNH CÔNG 201]
+POST {{api}}/orders
 Content-Type: application/json
 
 {
-  "price": 135000,
-  "stock": 10
+  "customerName": "Nguyễn Văn An",
+  "phone": "0901234567",
+  "address": "123 Đường Lê Lợi, Thủ Dầu Một, Bình Dương",
+  "items": [
+    { "productId": 1, "quantity": 2 },
+    { "productId": 4, "quantity": 1 }
+  ]
 }
 
-### Cập nhật tồn kho (Bài tập về nhà)
-PATCH http://localhost:4000/api/products/1/stock
+### 8. Đặt quá tồn kho [ẢNH CHỤP 4: ĐẶT QUÁ TỒN KHO 409]
+POST {{api}}/orders
 Content-Type: application/json
 
 {
-  "stock": 50
+  "customerName": "Trần Thị Bình",
+  "phone": "0987654321",
+  "address": "456 Đại lộ Bình Dương",
+  "items": [
+    { "productId": 2, "quantity": 50 }
+  ]
 }
 
-### Xóa sản phẩm (Chụp ảnh kết quả 204 No Content)
-DELETE http://localhost:4000/api/products/6
+### 9. Xóa sản phẩm đã có trong đơn hàng (Mong đợi: 409 Conflict)
+DELETE {{api}}/products/1
+
+### 10. Bài tập về nhà: Lọc đơn hàng theo trạng thái pending
+GET {{api}}/orders?status=pending
+
+### 11. Bài tập về nhà: Hủy đơn hàng #1 và tự động hoàn trả tồn kho
+PATCH {{api}}/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "cancelled"
+}
