@@ -29,14 +29,16 @@ CREATE TABLE users (
 );
 
 CREATE TABLE orders (
-  id            INT AUTO_INCREMENT PRIMARY KEY,
-  user_id       INT NULL,
-  customer_name VARCHAR(100) NOT NULL,
-  phone         VARCHAR(20) NOT NULL,
-  address       VARCHAR(255) NOT NULL,
-  total         INT UNSIGNED NOT NULL,
-  status        ENUM('pending', 'confirmed', 'shipping', 'done', 'cancelled') NOT NULL DEFAULT 'pending',
-  created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
+  id             INT AUTO_INCREMENT PRIMARY KEY,
+  user_id        INT NULL,
+  customer_name  VARCHAR(100) NOT NULL,
+  phone          VARCHAR(20) NOT NULL,
+  address        VARCHAR(255) NOT NULL,
+  total          INT UNSIGNED NOT NULL,
+  status         ENUM('pending', 'confirmed', 'shipping', 'done', 'cancelled') NOT NULL DEFAULT 'pending',
+  payment_method ENUM('cod', 'vietqr', 'vnpay') NOT NULL DEFAULT 'cod',
+  payment_status ENUM('unpaid', 'paid', 'refunded') NOT NULL DEFAULT 'unpaid',
+  created_at     DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
