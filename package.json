@@ -2,10 +2,14 @@
   "name": "shop-mini-server",
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
-    "dev": "node --watch --env-file=.env src/server.js",
-    "create-admin": "node --env-file=.env src/scripts/create-admin.js",
-    "start": "node --env-file=.env src/server.js"
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "start": "node src/server.js",
+    "db:init": "node --env-file-if-exists=.env src/scripts/init-db.js",
+    "create-admin": "node --env-file-if-exists=.env src/scripts/create-admin.js"
   },
   "dependencies": {
     "axios": "^1.22.0",

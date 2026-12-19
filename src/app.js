@@ -16,8 +16,28 @@ z.config(z.locales.vi());
 
 const app = express();
 
+// Cần thiết khi chạy sau reverse proxy (Render, Railway, Fly.io...) để express-rate-limit hoạt động đúng
+app.set("trust proxy", 1);
+
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 app.use(helmet({ crossOriginResourcePolicy: false }));
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Cho phép các request không có Origin (Postman, curl, healthcheck)
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/+$/, "");
+      if (allowedOrigins.length === 0 || allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS bị chặn cho origin: ${origin}`));
+    },
+  })
+);
 app.use(express.json({ limit: "100kb" }));
 app.use("/img", express.static("img"));
 
